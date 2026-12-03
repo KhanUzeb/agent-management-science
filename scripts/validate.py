@@ -14,6 +14,17 @@ def require(condition, message):
         raise SystemExit(f"Validation failed: {message}")
 
 
+def read_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise SystemExit(f"Validation failed: {path.name}: {error}") from None
+
+
+def nonempty_string(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
 paths = sorted(ROOT.glob("skills/**/SKILL.md"))
 require(paths == [SKILL / "SKILL.md"], "expected exactly one discoverable skill")
 text = paths[0].read_text(encoding="utf-8")
@@ -42,13 +53,32 @@ for doc in [*ROOT.glob("*.md"), *SKILL.rglob("*.md"), ROOT / "evals" / "README.m
         require(dest.is_relative_to(boundary) and dest.exists(), f"broken or out-of-scope link in {doc.name}: {target}")
 for name in ("orchestration", "recovery", "learning", "research"):
     require((SKILL / "references" / f"{name}.md").is_file(), f"missing reference {name}")
-behaviors = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))
-require(behaviors["skill_name"] == SKILL.name, "evaluation skill name mismatch")
-cases = behaviors["evals"]
-require(len(cases) >= 22 and len({x["id"] for x in cases}) == len(cases), "missing or duplicate evaluation IDs")
-for case in cases:
-    require(bool(case["prompt"].strip()) and isinstance(case["should_trigger"], bool) and bool(case["expectations"]) and all(isinstance(x, str) and x.strip() for x in case["expectations"]), f"invalid case {case['id']}")
-triggers = json.loads((ROOT / "evals/triggers.json").read_text(encoding="utf-8"))
-require(len(triggers) >= 20 and all(isinstance(x["should_trigger"], bool) and x["query"].strip() for x in triggers), "invalid triggers")
+behaviors = read_json(ROOT / "evals/evals.json")
+require(isinstance(behaviors, dict), "evals.json must be an object")
+require(behaviors.get("skill_name") == SKILL.name, "evaluation skill name mismatch")
+cases = behaviors.get("evals")
+require(isinstance(cases, list) and len(cases) >= 22, "evals must be a list with at least 22 cases")
+for index, case in enumerate(cases, start=1):
+    require(isinstance(case, dict), f"evaluation case {index} must be an object")
+    require(type(case.get("id")) is int, f"evaluation case {index} must have an integer ID")
+    expectations = case.get("expectations")
+    require(
+        nonempty_string(case.get("prompt"))
+        and isinstance(case.get("should_trigger"), bool)
+        and isinstance(expectations, list)
+        and bool(expectations)
+        and all(nonempty_string(value) for value in expectations),
+        f"invalid case {case['id']}",
+    )
+require(len({case["id"] for case in cases}) == len(cases), "duplicate evaluation IDs")
+triggers = read_json(ROOT / "evals/triggers.json")
+require(isinstance(triggers, list) and len(triggers) >= 20, "triggers must be a list with at least 20 cases")
+for index, case in enumerate(triggers, start=1):
+    require(
+        isinstance(case, dict)
+        and isinstance(case.get("should_trigger"), bool)
+        and nonempty_string(case.get("query")),
+        f"invalid trigger case {index}",
+    )
 require({x["should_trigger"] for x in triggers} == {True, False}, "need positive and negative triggers")
 print(f"Static validation passed: {SKILL.name}; {len(cases)} behavioral cases, {len(triggers)} trigger cases.")
