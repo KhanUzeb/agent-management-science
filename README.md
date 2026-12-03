@@ -59,4 +59,17 @@ See [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md), and [Publishing]
 
 AMS is an independent adaptation of Barrett Lattimer, Derek Chong, Ananjan Nandi, and colleagues’ [*The New Science of Managing Agents*](https://agent-sciences.org/blog/ams/) (Agent Sciences Research Initiative, December 1, 2026). The researchers did not author or endorse this skill. Their results are described separately from the skill's design recommendations in the [research notes](skills/agent-management-science/references/research.md).
 
+### Cite the original research
+
+```bibtex
+@misc{asri2026ams,
+  title        = {Agent Management Science: The New Science of Managing Agents},
+  author       = {Barrett Lattimer and Derek Chong and Ananjan Nandi and Xu Li and Dilara Soylu and Simon Yu and Jiuding Sun and Christopher D. Manning and Arvind Karunakaran and Weiyan Shi},
+  year         = {2026},
+  month        = {12},
+  howpublished = {\url{https://agent-sciences.org/blog/ams/}},
+  note         = {Agent Sciences Research Initiative}
+}
+```
+
 The skill and repository tooling are [MIT-licensed](LICENSE). Cited research and third-party materials retain their own rights and licenses.
