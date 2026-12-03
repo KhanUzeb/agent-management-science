@@ -4,6 +4,8 @@ Use before proposing, testing or retaining a change to an agent harness, prompts
 
 ## Controlled improvement loop
 
+Before executing an experiment, check the user's authorized scope. Use disposable task-local fixtures for trials. Writing persistent agent configuration or memory requires explicit authorization for that target; otherwise produce a proposal for review. Evidence of improvement is an acceptance condition, not permission to write. Do not change operating-system services or security settings as part of this loop.
+
 1. State the mechanism you expect to improve, its intended task class, a practical improvement threshold, and unacceptable regressions. Set the evaluation and resource budget before looking at results.
 2. Freeze baseline and scoring. Match tasks, model/version, tools, permissions, context and resource limits where possible. Compare under a common budget to isolate organization effects; optionally report unconstrained end-to-end performance separately. Record mismatches.
 3. Change one factor when practical. If a change must bundle interacting factors, label it as such. Include a direct or independent-sampling comparator if extra agents could explain the gain.

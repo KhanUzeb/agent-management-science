@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Made explicit that loading the skill and passing evaluations do not authorize persistent configuration or memory changes.
+- Restricted improvement trials to authorized scope and disposable task-local fixtures; excluded inferred authority over operating-system services and security settings.
+- Added a behavioral evaluation for unauthorized persistent changes. Static checks only; no new behavioral benchmark or security scanner clearance is claimed.
+
 ## 1.0.0 (first public release)
 
 - Adopted the standard `skills/agent-management-science/` discovery layout for the skills CLI.
